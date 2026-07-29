@@ -33,4 +33,45 @@ public class CardTests
 
         Assert.Equal("Charizard Holo", card.Name);
     }
+
+    [Fact]
+    public void Constructor_SetsQuantityToZero()
+    {
+        var card = new Card("Charizard", "Base Set", "4/102");
+
+        Assert.Equal(0, card.Quantity);
+    }
+
+    [Fact]
+    public void IncrementQuantity_IncreasesQuantityByOne()
+    {
+        var card = new Card("Charizard", "Base Set", "4/102");
+
+        card.IncrementQuantity();
+        card.IncrementQuantity();
+
+        Assert.Equal(2, card.Quantity);
+    }
+
+    [Fact]
+    public void DecrementQuantity_DecreasesQuantityByOne()
+    {
+        var card = new Card("Charizard", "Base Set", "4/102");
+        card.IncrementQuantity();
+        card.IncrementQuantity();
+
+        card.DecrementQuantity();
+
+        Assert.Equal(1, card.Quantity);
+    }
+
+    [Fact]
+    public void DecrementQuantity_AtZero_StaysAtZero()
+    {
+        var card = new Card("Charizard", "Base Set", "4/102");
+
+        card.DecrementQuantity();
+
+        Assert.Equal(0, card.Quantity);
+    }
 }

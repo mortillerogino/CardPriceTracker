@@ -6,6 +6,7 @@ public class Card
     public string Name { get; private set; } = string.Empty;
     public string SetName { get; private set; } = string.Empty;
     public string CardNumber { get; private set; } = string.Empty;
+    public int Quantity { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
 
     private Card()
@@ -16,12 +17,24 @@ public class Card
     {
         SetDetails(name, setName, cardNumber);
         Id = Guid.NewGuid();
+        Quantity = 0;
         CreatedAtUtc = DateTime.UtcNow;
     }
 
     public void UpdateDetails(string name, string setName, string cardNumber)
     {
         SetDetails(name, setName, cardNumber);
+    }
+
+    public void IncrementQuantity()
+    {
+        Quantity++;
+    }
+
+    public void DecrementQuantity()
+    {
+        if (Quantity > 0)
+            Quantity--;
     }
 
     private void SetDetails(string name, string setName, string cardNumber)

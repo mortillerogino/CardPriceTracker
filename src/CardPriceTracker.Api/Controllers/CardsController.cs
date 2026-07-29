@@ -31,6 +31,13 @@ public class CardsController : ControllerBase
         return Ok(cards);
     }
 
+    [HttpGet("owned")]
+    public async Task<ActionResult<IReadOnlyList<CardDto>>> GetOwned(CancellationToken cancellationToken)
+    {
+        var cards = await _cardService.GetOwnedAsync(cancellationToken);
+        return Ok(cards);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CardDto>> GetById(Guid id, CancellationToken cancellationToken)
     {
@@ -59,5 +66,19 @@ public class CardsController : ControllerBase
     {
         var deleted = await _cardService.DeleteAsync(id, cancellationToken);
         return deleted ? NoContent() : NotFound();
+    }
+
+    [HttpPost("{id:guid}/increment-quantity")]
+    public async Task<ActionResult<CardDto>> IncrementQuantity(Guid id, CancellationToken cancellationToken)
+    {
+        var card = await _cardService.IncrementQuantityAsync(id, cancellationToken);
+        return card is null ? NotFound() : Ok(card);
+    }
+
+    [HttpPost("{id:guid}/decrement-quantity")]
+    public async Task<ActionResult<CardDto>> DecrementQuantity(Guid id, CancellationToken cancellationToken)
+    {
+        var card = await _cardService.DecrementQuantityAsync(id, cancellationToken);
+        return card is null ? NotFound() : Ok(card);
     }
 }

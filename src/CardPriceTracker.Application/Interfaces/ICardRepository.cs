@@ -8,6 +8,8 @@ public interface ICardRepository
 
     Task<IReadOnlyList<Card>> SearchAsync(string? searchTerm, int page, int pageSize, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Card>> GetOwnedAsync(CancellationToken cancellationToken = default);
+
     Task AddAsync(Card card, CancellationToken cancellationToken = default);
 
     void Update(Card card);

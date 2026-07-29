@@ -25,6 +25,12 @@ public class CardService
         return cards.Select(ToDto).ToList();
     }
 
+    public async Task<IReadOnlyList<CardDto>> GetOwnedAsync(CancellationToken cancellationToken = default)
+    {
+        var cards = await _cardRepository.GetOwnedAsync(cancellationToken);
+        return cards.Select(ToDto).ToList();
+    }
+
     public async Task<CardDto> CreateAsync(CreateCardDto dto, CancellationToken cancellationToken = default)
     {
         var card = new Card(dto.Name, dto.SetName, dto.CardNumber);
@@ -56,6 +62,30 @@ public class CardService
         return true;
     }
 
+    public async Task<CardDto?> IncrementQuantityAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var card = await _cardRepository.GetByIdAsync(id, cancellationToken);
+        if (card is null)
+            return null;
+
+        card.IncrementQuantity();
+        _cardRepository.Update(card);
+        await _cardRepository.SaveChangesAsync(cancellationToken);
+        return ToDto(card);
+    }
+
+    public async Task<CardDto?> DecrementQuantityAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var card = await _cardRepository.GetByIdAsync(id, cancellationToken);
+        if (card is null)
+            return null;
+
+        card.DecrementQuantity();
+        _cardRepository.Update(card);
+        await _cardRepository.SaveChangesAsync(cancellationToken);
+        return ToDto(card);
+    }
+
     private static CardDto ToDto(Card card) =>
-        new(card.Id, card.Name, card.SetName, card.CardNumber, card.CreatedAtUtc);
+        new(card.Id, card.Name, card.SetName, card.CardNumber, card.Quantity, card.CreatedAtUtc);
 }

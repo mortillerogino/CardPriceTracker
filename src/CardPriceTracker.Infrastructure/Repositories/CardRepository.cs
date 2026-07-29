@@ -33,6 +33,15 @@ public class CardRepository : ICardRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Card>> GetOwnedAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Cards
+            .AsNoTracking()
+            .Where(c => c.Quantity > 0)
+            .OrderBy(c => c.Name)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task AddAsync(Card card, CancellationToken cancellationToken = default)
     {
         _dbContext.Cards.Add(card);

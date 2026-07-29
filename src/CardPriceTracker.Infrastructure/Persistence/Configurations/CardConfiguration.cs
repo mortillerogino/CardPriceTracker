@@ -24,6 +24,9 @@ public class CardConfiguration : IEntityTypeConfiguration<Card>
             .IsRequired()
             .HasMaxLength(50);
 
+        builder.Property(c => c.Quantity)
+            .IsRequired();
+
         builder.Property(c => c.CreatedAtUtc)
             .IsRequired();
 
