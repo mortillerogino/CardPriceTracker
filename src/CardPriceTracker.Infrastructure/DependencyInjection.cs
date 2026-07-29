@@ -1,4 +1,5 @@
 using CardPriceTracker.Application.Interfaces;
+using CardPriceTracker.Infrastructure.ExternalServices;
 using CardPriceTracker.Infrastructure.Persistence;
 using CardPriceTracker.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,11 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<ICardRepository, CardRepository>();
+
+        services.AddHttpClient<ICardCatalogClient, RiftCodexClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.riftcodex.com/");
+        });
 
         return services;
     }

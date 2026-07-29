@@ -7,10 +7,12 @@ namespace CardPriceTracker.Application.Services;
 public class CardService
 {
     private readonly ICardRepository _cardRepository;
+    private readonly ICardCatalogClient _cardCatalogClient;
 
-    public CardService(ICardRepository cardRepository)
+    public CardService(ICardRepository cardRepository, ICardCatalogClient cardCatalogClient)
     {
         _cardRepository = cardRepository;
+        _cardCatalogClient = cardCatalogClient;
     }
 
     public async Task<CardDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -86,6 +88,47 @@ public class CardService
         return ToDto(card);
     }
 
+    public async Task<IReadOnlyList<CatalogSearchResultDto>> CatalogSearchAsync(string query, CancellationToken cancellationToken = default)
+    {
+        var results = await _cardCatalogClient.SearchAsync(query, size: 9, cancellationToken);
+
+        var dtos = new List<CatalogSearchResultDto>(results.Count);
+        foreach (var result in results)
+        {
+            var existing = await _cardRepository.FindByDetailsAsync(result.Name, result.SetName, result.CardNumber, cancellationToken);
+            dtos.Add(new CatalogSearchResultDto(
+                result.ExternalId,
+                result.Name,
+                result.SetName,
+                result.CardNumber,
+                result.ImageUrl,
+                result.Rarity,
+                existing?.Quantity ?? 0));
+        }
+
+        return dtos;
+    }
+
+    public async Task<CardDto> AddOrIncrementAsync(AddFromCatalogDto dto, CancellationToken cancellationToken = default)
+    {
+        var existing = await _cardRepository.FindByDetailsAsync(dto.Name, dto.SetName, dto.CardNumber, cancellationToken);
+        if (existing is null)
+        {
+            var newCard = new Card(dto.Name, dto.SetName, dto.CardNumber);
+            newCard.IncrementQuantity();
+            newCard.SetImageUrl(dto.ImageUrl);
+            await _cardRepository.AddAsync(newCard, cancellationToken);
+            await _cardRepository.SaveChangesAsync(cancellationToken);
+            return ToDto(newCard);
+        }
+
+        existing.IncrementQuantity();
+        existing.SetImageUrl(dto.ImageUrl);
+        _cardRepository.Update(existing);
+        await _cardRepository.SaveChangesAsync(cancellationToken);
+        return ToDto(existing);
+    }
+
     private static CardDto ToDto(Card card) =>
-        new(card.Id, card.Name, card.SetName, card.CardNumber, card.Quantity, card.CreatedAtUtc);
+        new(card.Id, card.Name, card.SetName, card.CardNumber, card.Quantity, card.ImageUrl, card.CreatedAtUtc);
 }

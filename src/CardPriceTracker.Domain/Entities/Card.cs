@@ -7,6 +7,7 @@ public class Card
     public string SetName { get; private set; } = string.Empty;
     public string CardNumber { get; private set; } = string.Empty;
     public int Quantity { get; private set; }
+    public string? ImageUrl { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
 
     private Card()
@@ -35,6 +36,11 @@ public class Card
     {
         if (Quantity > 0)
             Quantity--;
+    }
+
+    public void SetImageUrl(string? imageUrl)
+    {
+        ImageUrl = imageUrl;
     }
 
     private void SetDetails(string name, string setName, string cardNumber)

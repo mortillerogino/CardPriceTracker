@@ -12,12 +12,18 @@ public class CardsController : ControllerBase
     private readonly CardService _cardService;
     private readonly IValidator<CreateCardDto> _createValidator;
     private readonly IValidator<UpdateCardDto> _updateValidator;
+    private readonly IValidator<AddFromCatalogDto> _addFromCatalogValidator;
 
-    public CardsController(CardService cardService, IValidator<CreateCardDto> createValidator, IValidator<UpdateCardDto> updateValidator)
+    public CardsController(
+        CardService cardService,
+        IValidator<CreateCardDto> createValidator,
+        IValidator<UpdateCardDto> updateValidator,
+        IValidator<AddFromCatalogDto> addFromCatalogValidator)
     {
         _cardService = cardService;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
+        _addFromCatalogValidator = addFromCatalogValidator;
     }
 
     [HttpGet]
@@ -29,6 +35,24 @@ public class CardsController : ControllerBase
     {
         var cards = await _cardService.SearchAsync(searchTerm, page, pageSize, cancellationToken);
         return Ok(cards);
+    }
+
+    [HttpGet("catalog-search")]
+    public async Task<ActionResult<IReadOnlyList<CatalogSearchResultDto>>> CatalogSearch([FromQuery] string query, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return Ok(Array.Empty<CatalogSearchResultDto>());
+
+        var results = await _cardService.CatalogSearchAsync(query, cancellationToken);
+        return Ok(results);
+    }
+
+    [HttpPost("catalog-search/add")]
+    public async Task<ActionResult<CardDto>> AddFromCatalog(AddFromCatalogDto dto, CancellationToken cancellationToken)
+    {
+        await _addFromCatalogValidator.ValidateAndThrowAsync(dto, cancellationToken);
+        var card = await _cardService.AddOrIncrementAsync(dto, cancellationToken);
+        return Ok(card);
     }
 
     [HttpGet("owned")]

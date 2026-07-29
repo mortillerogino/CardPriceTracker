@@ -42,6 +42,11 @@ public class CardRepository : ICardRepository
             .ToListAsync(cancellationToken);
     }
 
+    public Task<Card?> FindByDetailsAsync(string name, string setName, string cardNumber, CancellationToken cancellationToken = default) =>
+        _dbContext.Cards.FirstOrDefaultAsync(
+            c => c.Name == name && c.SetName == setName && c.CardNumber == cardNumber,
+            cancellationToken);
+
     public Task AddAsync(Card card, CancellationToken cancellationToken = default)
     {
         _dbContext.Cards.Add(card);

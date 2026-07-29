@@ -74,4 +74,14 @@ public class CardTests
 
         Assert.Equal(0, card.Quantity);
     }
+
+    [Fact]
+    public void SetImageUrl_UpdatesImageUrl()
+    {
+        var card = new Card("Charizard", "Base Set", "4/102");
+
+        card.SetImageUrl("https://example.com/charizard.png");
+
+        Assert.Equal("https://example.com/charizard.png", card.ImageUrl);
+    }
 }

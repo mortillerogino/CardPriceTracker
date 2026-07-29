@@ -10,6 +10,8 @@ public interface ICardRepository
 
     Task<IReadOnlyList<Card>> GetOwnedAsync(CancellationToken cancellationToken = default);
 
+    Task<Card?> FindByDetailsAsync(string name, string setName, string cardNumber, CancellationToken cancellationToken = default);
+
     Task AddAsync(Card card, CancellationToken cancellationToken = default);
 
     void Update(Card card);
