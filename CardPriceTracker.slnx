@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CardPriceTracker.Api/CardPriceTracker.Api.csproj" />
+    <Project Path="src/CardPriceTracker.Application/CardPriceTracker.Application.csproj" />
+    <Project Path="src/CardPriceTracker.Domain/CardPriceTracker.Domain.csproj" />
+    <Project Path="src/CardPriceTracker.Infrastructure/CardPriceTracker.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CardPriceTracker.Tests/CardPriceTracker.Tests.csproj" />
+  </Folder>
+</Solution>
