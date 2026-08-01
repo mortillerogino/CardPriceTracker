@@ -22,6 +22,14 @@ public static class DependencyInjection
             client.BaseAddress = new Uri("https://api.riftcodex.com/");
         });
 
+        var justTcgApiKey = configuration["JustTcg:ApiKey"];
+        services.AddHttpClient<IPriceLookupClient, JustTcgClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.justtcg.com/v1/");
+            if (!string.IsNullOrWhiteSpace(justTcgApiKey))
+                client.DefaultRequestHeaders.Add("x-api-key", justTcgApiKey);
+        });
+
         return services;
     }
 }
