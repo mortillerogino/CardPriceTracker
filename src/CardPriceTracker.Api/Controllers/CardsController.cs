@@ -62,6 +62,13 @@ public class CardsController : ControllerBase
         return Ok(card);
     }
 
+    [HttpPost("refresh-prices")]
+    public async Task<ActionResult<int>> RefreshPrices(CancellationToken cancellationToken)
+    {
+        var updatedCount = await _cardService.RefreshPricesAsync(cancellationToken);
+        return Ok(updatedCount);
+    }
+
     [HttpGet("owned")]
     public async Task<ActionResult<IReadOnlyList<CardDto>>> GetOwned(CancellationToken cancellationToken)
     {

@@ -33,6 +33,9 @@ public class CardConfiguration : IEntityTypeConfiguration<Card>
         builder.Property(c => c.Price)
             .HasColumnType("decimal(10,2)");
 
+        builder.Property(c => c.ExternalPriceId)
+            .HasMaxLength(300);
+
         builder.Property(c => c.CreatedAtUtc)
             .IsRequired();
 

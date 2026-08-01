@@ -8,11 +8,13 @@ public class CardService
 {
     private readonly ICardRepository _cardRepository;
     private readonly ICardCatalogClient _cardCatalogClient;
+    private readonly IPriceLookupClient _priceLookupClient;
 
-    public CardService(ICardRepository cardRepository, ICardCatalogClient cardCatalogClient)
+    public CardService(ICardRepository cardRepository, ICardCatalogClient cardCatalogClient, IPriceLookupClient priceLookupClient)
     {
         _cardRepository = cardRepository;
         _cardCatalogClient = cardCatalogClient;
+        _priceLookupClient = priceLookupClient;
     }
 
     public async Task<CardDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -138,6 +140,87 @@ public class CardService
         _cardRepository.Update(existing);
         await _cardRepository.SaveChangesAsync(cancellationToken);
         return ToDto(existing);
+    }
+
+    public async Task<int> RefreshPricesAsync(CancellationToken cancellationToken = default)
+    {
+        var cards = await _cardRepository.GetOwnedAsync(cancellationToken);
+        var updatedCount = 0;
+
+        // Cards without a cached JustTCG id have to be resolved individually via name search —
+        // that's unavoidable on their first refresh. Once resolved, the id is cached on the card
+        // so every later refresh can fetch its price through the cheaper, rate-limit-friendly
+        // batch endpoint instead of repeating the search.
+        var unresolvedCards = cards.Where(c => c.ExternalPriceId is null).ToList();
+        var alreadyResolvedCards = cards.Where(c => c.ExternalPriceId is not null).ToList();
+
+        foreach (var card in unresolvedCards)
+        {
+            PriceLookupResult? result;
+            try
+            {
+                result = await _priceLookupClient.ResolveAsync(card.Name, card.SetName, card.CardNumber, cancellationToken);
+            }
+            catch (HttpRequestException)
+            {
+                // A single lookup failing (rate limit exhausted, transient network error, etc.)
+                // shouldn't abort pricing the rest of the collection.
+                continue;
+            }
+
+            if (result is null)
+                continue;
+
+            card.SetExternalPriceId(result.ExternalId);
+            if (result.Price is not null)
+            {
+                card.SetPrice(result.Price);
+                updatedCount++;
+            }
+
+            _cardRepository.Update(card);
+        }
+
+        updatedCount += await BatchRefreshAsync(alreadyResolvedCards, cancellationToken);
+
+        if (updatedCount > 0)
+            await _cardRepository.SaveChangesAsync(cancellationToken);
+
+        return updatedCount;
+    }
+
+    private async Task<int> BatchRefreshAsync(IReadOnlyList<Card> cards, CancellationToken cancellationToken)
+    {
+        if (cards.Count == 0)
+            return 0;
+
+        var cardsByExternalId = cards.GroupBy(c => c.ExternalPriceId!).ToDictionary(g => g.Key, g => g.ToList());
+
+        IReadOnlyDictionary<string, decimal?> prices;
+        try
+        {
+            prices = await _priceLookupClient.GetPricesByIdAsync(cardsByExternalId.Keys, cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            return 0;
+        }
+
+        var updatedCount = 0;
+        foreach (var (externalId, price) in prices)
+        {
+            if (price is null || !cardsByExternalId.TryGetValue(externalId, out var matchingCards))
+                continue;
+
+            foreach (var card in matchingCards)
+            {
+                card.SetPrice(price);
+                _cardRepository.Update(card);
+                updatedCount++;
+            }
+        }
+
+        return updatedCount;
     }
 
     private static CardDto ToDto(Card card) =>
