@@ -19,22 +19,49 @@ public class RiftCodexClient : ICardCatalogClient
         _httpClient = httpClient;
     }
 
-    public async Task<IReadOnlyList<CatalogCardResult>> SearchAsync(string query, int size, CancellationToken cancellationToken = default)
+    // RiftCodex's /cards/search endpoint does full-text matching against rules/flavor text
+    // rather than the card name, and is unreliable even for exact-name queries (both confirmed
+    // against the live API — it's documented as WIP). /cards is a plain paginated listing with
+    // no query param, so we page through the whole set once and let the caller filter by name/number.
+    public async Task<IReadOnlyList<CatalogCardResult>> GetCardsBySetAsync(string setId, CancellationToken cancellationToken = default)
     {
-        var requestUri = $"cards/search?query={Uri.EscapeDataString(query)}&size={size}";
-        var response = await _httpClient.GetFromJsonAsync<RiftCodexSearchResponse>(requestUri, JsonOptions, cancellationToken);
+        const int pageSize = 100;
+        const int maxPages = 5;
 
-        if (response?.Items is null)
-            return [];
+        var results = new List<CatalogCardResult>();
 
-        return response.Items
-            .Select(item => new CatalogCardResult(
+        for (var page = 1; page <= maxPages; page++)
+        {
+            var requestUri = $"cards?set_id={Uri.EscapeDataString(setId)}&size={pageSize}&page={page}";
+            var response = await _httpClient.GetFromJsonAsync<RiftCodexSearchResponse>(requestUri, JsonOptions, cancellationToken);
+
+            if (response?.Items is null || response.Items.Count == 0)
+                break;
+
+            results.AddRange(response.Items.Select(item => new CatalogCardResult(
                 item.Id,
                 item.Name,
                 item.Set.Label,
                 item.CollectorNumber.ToString(),
                 item.Media?.ImageUrl,
-                item.Classification?.Rarity))
+                item.Classification?.Rarity)));
+
+            if (response.Items.Count < pageSize)
+                break;
+        }
+
+        return results;
+    }
+
+    public async Task<IReadOnlyList<CatalogSetDto>> GetSetsAsync(CancellationToken cancellationToken = default)
+    {
+        var response = await _httpClient.GetFromJsonAsync<RiftCodexSetsResponse>("sets?page=1&size=100", JsonOptions, cancellationToken);
+
+        if (response?.Items is null)
+            return [];
+
+        return response.Items
+            .Select(item => new CatalogSetDto(item.SetId, item.Name))
             .ToList();
     }
 
@@ -53,4 +80,8 @@ public class RiftCodexClient : ICardCatalogClient
     private record RiftCodexSet(string SetId, string Label);
 
     private record RiftCodexMedia(string? ImageUrl);
+
+    private record RiftCodexSetsResponse(List<RiftCodexSetItem> Items);
+
+    private record RiftCodexSetItem(string SetId, string Name);
 }

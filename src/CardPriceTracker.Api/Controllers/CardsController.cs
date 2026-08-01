@@ -37,13 +37,20 @@ public class CardsController : ControllerBase
         return Ok(cards);
     }
 
-    [HttpGet("catalog-search")]
-    public async Task<ActionResult<IReadOnlyList<CatalogSearchResultDto>>> CatalogSearch([FromQuery] string query, CancellationToken cancellationToken)
+    [HttpGet("catalog-sets")]
+    public async Task<ActionResult<IReadOnlyList<CatalogSetDto>>> CatalogSets(CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(query))
+        var sets = await _cardService.GetCatalogSetsAsync(cancellationToken);
+        return Ok(sets);
+    }
+
+    [HttpGet("catalog-search")]
+    public async Task<ActionResult<IReadOnlyList<CatalogSearchResultDto>>> CatalogSearch([FromQuery] string query, [FromQuery] string setId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(query) || string.IsNullOrWhiteSpace(setId))
             return Ok(Array.Empty<CatalogSearchResultDto>());
 
-        var results = await _cardService.CatalogSearchAsync(query, cancellationToken);
+        var results = await _cardService.CatalogSearchAsync(query, setId, cancellationToken);
         return Ok(results);
     }
 

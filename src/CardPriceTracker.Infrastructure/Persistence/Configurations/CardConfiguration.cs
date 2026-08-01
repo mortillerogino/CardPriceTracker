@@ -30,6 +30,9 @@ public class CardConfiguration : IEntityTypeConfiguration<Card>
         builder.Property(c => c.ImageUrl)
             .HasMaxLength(2048);
 
+        builder.Property(c => c.Price)
+            .HasColumnType("decimal(10,2)");
+
         builder.Property(c => c.CreatedAtUtc)
             .IsRequired();
 

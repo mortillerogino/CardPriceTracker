@@ -4,5 +4,7 @@ namespace CardPriceTracker.Application.Interfaces;
 
 public interface ICardCatalogClient
 {
-    Task<IReadOnlyList<CatalogCardResult>> SearchAsync(string query, int size, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<CatalogCardResult>> GetCardsBySetAsync(string setId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<CatalogSetDto>> GetSetsAsync(CancellationToken cancellationToken = default);
 }

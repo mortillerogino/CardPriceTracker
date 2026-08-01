@@ -8,6 +8,8 @@ public class Card
     public string CardNumber { get; private set; } = string.Empty;
     public int Quantity { get; private set; }
     public string? ImageUrl { get; private set; }
+    // TODO: populate from a real price feed once one exists — currently always null.
+    public decimal? Price { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
 
     private Card()

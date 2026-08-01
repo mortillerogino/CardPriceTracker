@@ -88,9 +88,20 @@ public class CardService
         return ToDto(card);
     }
 
-    public async Task<IReadOnlyList<CatalogSearchResultDto>> CatalogSearchAsync(string query, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<CatalogSetDto>> GetCatalogSetsAsync(CancellationToken cancellationToken = default)
     {
-        var results = await _cardCatalogClient.SearchAsync(query, size: 9, cancellationToken);
+        var sets = await _cardCatalogClient.GetSetsAsync(cancellationToken);
+        return sets.OrderBy(s => s.Name).ToList();
+    }
+
+    public async Task<IReadOnlyList<CatalogSearchResultDto>> CatalogSearchAsync(string query, string setId, CancellationToken cancellationToken = default)
+    {
+        var pool = await _cardCatalogClient.GetCardsBySetAsync(setId, cancellationToken);
+
+        var results = pool
+            .Where(r => r.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || r.CardNumber.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Take(9)
+            .ToList();
 
         var dtos = new List<CatalogSearchResultDto>(results.Count);
         foreach (var result in results)
@@ -130,5 +141,5 @@ public class CardService
     }
 
     private static CardDto ToDto(Card card) =>
-        new(card.Id, card.Name, card.SetName, card.CardNumber, card.Quantity, card.ImageUrl, card.CreatedAtUtc);
+        new(card.Id, card.Name, card.SetName, card.CardNumber, card.Quantity, card.ImageUrl, card.Price, card.CreatedAtUtc);
 }
