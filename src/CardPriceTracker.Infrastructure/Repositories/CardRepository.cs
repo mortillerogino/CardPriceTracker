@@ -1,4 +1,4 @@
-using CardPriceTracker.Application.Interfaces;
+using CardPriceTracker.Application.Features.Cards.Interfaces;
 using CardPriceTracker.Domain.Entities;
 using CardPriceTracker.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

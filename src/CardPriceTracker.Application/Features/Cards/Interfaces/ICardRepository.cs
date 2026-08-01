@@ -1,6 +1,6 @@
 using CardPriceTracker.Domain.Entities;
 
-namespace CardPriceTracker.Application.Interfaces;
+namespace CardPriceTracker.Application.Features.Cards.Interfaces;
 
 public interface ICardRepository
 {

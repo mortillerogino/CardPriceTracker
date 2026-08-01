@@ -1,5 +1,5 @@
-using CardPriceTracker.Application.DTOs;
-using CardPriceTracker.Application.Services;
+using CardPriceTracker.Application.Features.Cards.DTOs;
+using CardPriceTracker.Application.Features.Cards.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 

@@ -1,8 +1,8 @@
-using CardPriceTracker.Application.DTOs;
-using CardPriceTracker.Application.Interfaces;
+using CardPriceTracker.Application.Features.Cards.DTOs;
+using CardPriceTracker.Application.Features.Cards.Interfaces;
 using CardPriceTracker.Domain.Entities;
 
-namespace CardPriceTracker.Application.Services;
+namespace CardPriceTracker.Application.Features.Cards.Services;
 
 public class CardService
 {
