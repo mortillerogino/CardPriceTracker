@@ -1,4 +1,4 @@
-using CardPriceTracker.Application.Services;
+using CardPriceTracker.Application.Features.Cards.Services;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 

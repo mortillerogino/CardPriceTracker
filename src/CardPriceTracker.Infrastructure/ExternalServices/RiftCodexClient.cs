@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using CardPriceTracker.Application.DTOs;
-using CardPriceTracker.Application.Interfaces;
+using CardPriceTracker.Application.Features.Cards.DTOs;
+using CardPriceTracker.Application.Features.Cards.Interfaces;
 
 namespace CardPriceTracker.Infrastructure.ExternalServices;
 

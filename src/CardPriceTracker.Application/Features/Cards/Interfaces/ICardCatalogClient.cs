@@ -1,6 +1,6 @@
-using CardPriceTracker.Application.DTOs;
+using CardPriceTracker.Application.Features.Cards.DTOs;
 
-namespace CardPriceTracker.Application.Interfaces;
+namespace CardPriceTracker.Application.Features.Cards.Interfaces;
 
 public interface ICardCatalogClient
 {

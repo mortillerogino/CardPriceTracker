@@ -1,7 +1,7 @@
-using CardPriceTracker.Application.DTOs;
+using CardPriceTracker.Application.Features.Cards.DTOs;
 using FluentValidation;
 
-namespace CardPriceTracker.Application.Validators;
+namespace CardPriceTracker.Application.Features.Cards.Validators;
 
 public class CreateCardValidator : AbstractValidator<CreateCardDto>
 {

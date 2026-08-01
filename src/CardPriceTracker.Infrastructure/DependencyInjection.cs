@@ -1,4 +1,4 @@
-using CardPriceTracker.Application.Interfaces;
+using CardPriceTracker.Application.Features.Cards.Interfaces;
 using CardPriceTracker.Infrastructure.ExternalServices;
 using CardPriceTracker.Infrastructure.Persistence;
 using CardPriceTracker.Infrastructure.Repositories;

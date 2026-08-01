@@ -1,5 +1,5 @@
-using CardPriceTracker.Application.DTOs;
-using CardPriceTracker.Application.Validators;
+using CardPriceTracker.Application.Features.Cards.DTOs;
+using CardPriceTracker.Application.Features.Cards.Validators;
 using FluentValidation.TestHelper;
 
 namespace CardPriceTracker.Tests.Application;
