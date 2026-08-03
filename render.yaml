@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: cardpricetracker-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: JustTcg__ApiKey
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false
