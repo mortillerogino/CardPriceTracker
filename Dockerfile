@@ -15,5 +15,6 @@ WORKDIR /app
 COPY --from=build /app .
 
 ENV ASPNETCORE_ENVIRONMENT=Production
+ENV DOTNET_hostBuilder__reloadConfigOnChange=false
 EXPOSE 10000
 ENTRYPOINT ["/bin/sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-10000} dotnet CardPriceTracker.Api.dll"]
